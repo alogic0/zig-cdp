@@ -1,7 +1,7 @@
 # zig-cdp
 
 Native Chrome DevTools Protocol automation for Zig, with owned browser sessions,
-existing-browser connections and a command-line interface. Linux, Zig **0.17.0**, and an installed Chrome or
+existing-browser connections and a command-line interface. Linux, Zig **0.17.1**, and an installed Chrome or
 Chromium are required. The compiler version is pinned in `.zigversion`.
 
 The reusable `cdp` module has no GUI framework dependency. Browser process
@@ -14,7 +14,7 @@ Version **0.5.3**, licensed under the [MIT License](LICENSE).
 
 ## Install
 
-With Zig 0.17.0 and Chrome or Chromium installed:
+With Zig 0.17.1 and Chrome or Chromium installed:
 
 ```sh
 git clone https://github.com/alogic0/zig-cdp.git
