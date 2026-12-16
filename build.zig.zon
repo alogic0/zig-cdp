@@ -4,8 +4,8 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .http_fixture = .{
-            .url = "git+https://github.com/alogic0/zig-http-fixture.git#b51873725fecd7936078e64026b6ea664783773e",
-            .hash = "http_fixture-0.2.1-FEx3WHtDAQAw_rDcdJV2y3jHnhkNv4dpO4s4sxccS1sh",
+            .url = "git+https://github.com/alogic0/zig-http-fixture.git#74ae202a306b163a85d927a2d489e40168e76152",
+            .hash = "http_fixture-0.2.1-FEx3WHtDAQCOqCor8lR0RtN5PVepaMPMkHYWR6VptqFB",
         },
         .test_support = .{
             .url = "git+https://github.com/alogic0/zig-test-support.git#1b25dc273cea83967a177e72710b86df48d81205",
