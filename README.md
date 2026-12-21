@@ -62,6 +62,11 @@ browser behind your current window. In owned sessions, `switch-tab ID
 --background` changes CLI selection only. Unqualified tab creation/switching
 still requests foreground activation. Ordinary attachment and recovery do not.
 
+Chrome can pause animation callbacks in a hidden tab. If a script or control
+needs an animation frame, use `eval --emulate-focus` or `wait --emulate-focus`.
+This temporarily exposes the tab as focused to page scripts while keeping
+the user's current tab selected. See [background evaluation](docs/cli.md#background-evaluation).
+
 Observe across separate action commands with `observe --tab ID --out NEW_PATH`.
 Wait for its readiness record before acting. See [capture options and bounds](docs/cli.md#observation-across-commands), including repeatable exact `--body-method` / `--body-url` response-body filter pairs (up to 8 pairs).
 

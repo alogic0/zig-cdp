@@ -24,6 +24,7 @@ pub const Request = struct {
     state: []const u8 = "visible",
     full_page: bool = false,
     background: bool = false,
+    emulate_focus: ?bool = null,
     modern: bool = false,
     files: []const []const u8 = &.{},
     params: ?V = null,
@@ -92,6 +93,7 @@ pub fn operation(input: Request) anyerror!Op {
         try vp.validate();
     }
     if (input.background and op != .@"new-tab" and op != .@"switch-tab") return error.InvalidOption;
+    if (input.emulate_focus != null and op != .eval and op != .wait) return error.InvalidOption;
     if (input.tab != null and (op == .close or op == .allow or op == .timeout or op == .tabs or op == .workers or op == .@"new-tab" or op == .@"switch-tab")) return error.InvalidOption;
     if (input.limit == 0 or input.limit > 1024 * 1024) return error.InvalidLimit;
     if (input.timeout_ms) |ms| if (ms == 0 or ms > 120000) return error.InvalidTimeout;
@@ -139,7 +141,7 @@ pub fn parseSequence(a: A, raw: []const u8) anyerror!std.json.Parsed(Sequence) {
     if (parsed.value.version != 1 or parsed.value.steps.len == 0 or parsed.value.steps.len > 128) return error.InvalidSequence;
     for (parsed.value.steps) |*step| {
         step.modern = true;
-        if (step.tab != null or step.frame != null or step.shadows.len > 0 or step.timeout_ms != null or step.background or step.emulate_viewport != null) return error.InvalidSequence;
+        if (step.tab != null or step.frame != null or step.shadows.len > 0 or step.timeout_ms != null or step.background or step.emulate_focus != null or step.emulate_viewport != null) return error.InvalidSequence;
         const op = std.meta.stringToEnum(Op, step.command) orelse return error.InvalidSequence;
         switch (op) {
             .open, .reload, .content, .eval, .click, .fill, .text, .read, .snapshot, .select, .press, .wait, .screenshot, .upload, .drag, .protocol, .pause => {},
@@ -321,6 +323,7 @@ pub fn executePage(page: *Agent.Page, input: Request) anyerror!V {
     const op = try operation(input);
     if (input.frame) |frame| if (page.frame == null or !std.mem.eql(u8, page.frame.?, frame)) try page.setFrame(frame);
     if (input.shadows.len > 0 and page.shadows.len == 0) try page.setShadows(input.shadows);
+    if (input.emulate_focus orelse false) try page.input.emulateFocus(page);
     const query: Agent.Query = input.locator orelse .{ .selector = if (input.args.len > 0) input.args[0] else "body" };
     const index: usize = if (input.locator == null) 1 else 0;
     switch (op) {
@@ -778,7 +781,9 @@ pub fn request(a: A, io: std.Io, directory: []const u8, input: Request) ![]const
     const address = try std.Io.net.UnixAddress.init(try std.fs.path.join(a, &.{ directory, "control.sock" }));
     const stream = try address.connect(io);
     defer stream.close(io);
-    const payload = try J.json(a, input);
+    // Older owners reject unknown fields, even nulls. Send new options only
+    // when the caller requests them.
+    const payload = try std.json.Stringify.valueAlloc(a, input, .{ .emit_null_optional_fields = false });
     if (payload.len > max_request) return error.RequestTooLarge;
     try writeLine(io, stream, payload);
     return readLine(a, io, stream, .{ .limit = max_response, .timeout_ms = 180000 });

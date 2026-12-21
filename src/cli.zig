@@ -56,6 +56,7 @@ const help =
     \\Options: --tab ID, --frame ID, --shadow HOST_CSS (repeatable), --timeout MS, --limit BYTES, --state STATE
     \\         --value TEXT | --value-file PATH|- (fill/select)
     \\         --script PATH|- (eval), --key KEY (press)
+    \\         --emulate-focus (eval/wait) temporarily run hidden-tab animation frames
     \\         --full-page | --viewport (screenshot), --out PATH
     \\         --emulate-viewport WIDTHxHEIGHT (screenshot/sequence, 160..7680x160..4320, auto-cleared)
     \\
@@ -184,6 +185,11 @@ fn run(init: std.process.Init, input: *session.Request, diagnostics: *Agent.Diag
                 input.background = true;
                 continue;
             }
+            if (std.mem.eql(u8, arg, "--emulate-focus")) {
+                if (input.emulate_focus != null) return error.InvalidOption;
+                input.emulate_focus = true;
+                continue;
+            }
             if (std.mem.eql(u8, arg, "--full-page") or std.mem.eql(u8, arg, "--viewport")) {
                 if (screenshot_mode or !std.mem.eql(u8, command, "screenshot")) return error.InvalidOption;
                 screenshot_mode = true;
@@ -277,7 +283,7 @@ fn run(init: std.process.Init, input: *session.Request, diagnostics: *Agent.Diag
                 if (std.mem.eql(u8, step.command, "upload")) try Agent.validateFiles(init.io, &.{copy[index]});
             }
         }
-        args.items[0] = try J.json(a, sequence.value);
+        args.items[0] = try std.json.Stringify.valueAlloc(a, sequence.value, .{ .emit_null_optional_fields = false });
     }
     input.files = files.items;
     input.shadows = shadows.items;

@@ -2,11 +2,48 @@ const std = @import("std");
 const H = @import("cli_support.zig");
 const Observe = @import("cli_observe.zig");
 const Fixture = @import("cli_fixture.zig").Fixture;
+
+fn backgroundControls(page: H.Client) !void {
+    const idle = "document.hidden && !document.hasFocus()";
+    const frame = "new Promise(resolve=>requestAnimationFrame(()=>resolve(!document.hidden && document.hasFocus())))";
+    try page.expect(&.{ "eval", idle }, true);
+    try page.expect(&.{ "eval", "--emulate-focus", frame, "--timeout", "2000" }, true);
+    try page.expect(&.{ "eval", idle }, true);
+    try page.expect(&.{ "wait", "--emulate-focus", frame, "--timeout", "2000" }, true);
+    try page.expect(&.{ "eval", idle }, true);
+    _ = try page.failure(&.{ "eval", "--emulate-focus", "Promise.reject('fixture')" }, "BrowserEvaluationFailed");
+    try page.expect(&.{ "eval", idle }, true);
+    _ = try page.failure(&.{ "wait", "--emulate-focus", "false", "--timeout", "150" }, "BrowserConditionTimeout");
+    try page.expect(&.{ "eval", idle }, true);
+    if (page.endpoint) {
+        // This times out on the wire. A fresh connection must see native visibility.
+        const stalled = try page.run(&.{ "eval", "--emulate-focus", "new Promise(()=>{})", "--timeout", "150" }, .{ .ok = false });
+        const code = try H.field(stalled, "err");
+        try H.check(H.is(code, "Timeout") or H.is(code, "CommandTimeout"), "unresolved promise timeout");
+        try page.expect(&.{ "eval", idle }, true);
+    }
+    _ = try page.failure(&.{ "eval", "--emulate-focus", "--emulate-focus", "true" }, "InvalidOption");
+    _ = try page.failure(&.{ "click", "--emulate-focus", "button" }, "InvalidOption");
+    _ = try page.result(&.{
+        "content",
+        \\<div style="position:relative;display:inline-block">
+        \\  <span id=label>Open folder</span>
+        \\  <button style="position:absolute;inset:0" aria-labelledby="label"
+        \\          onclick="this.dataset.trusted=event.isTrusted"></button>
+        \\</div>
+    });
+    const covered = try page.failure(&.{ "click", "--selector", "#label", "--timeout", "500" }, "ElementCovered");
+    try H.equal(try H.field(try H.field(covered, "error"), "action"), "not_started");
+    _ = try page.result(&.{ "click", "--role", "button", "--name", "Open folder", "--timeout", "2000" });
+    try page.expect(&.{ "eval", "document.querySelector('button').dataset.trusted" }, "true");
+}
+
 pub fn exercise(client: H.Client, origin: []const u8, name: []const u8) ![]const u8 {
     const c = client.c;
     const id = try H.str(try client.result(&.{ "new-tab", "--background" }), "id");
     var page = client;
     page.tab = id;
+    try backgroundControls(page);
     const capture = try c.path(try c.a.print("{s}-workflow.jsonl", .{name}));
     var observer = try Observe.start(page, name, &.{ "--out", capture, "--duration", "12000", "--body-method", "POST", "--body-url", try c.a.print("{s}/api/save", .{origin}) });
     defer observer.deinit();

@@ -318,7 +318,7 @@ pub const Page = struct {
         // Focus emulation keeps a hidden renderer updating without activating
         // its tab or OS window. A screenshot flush can stall while hidden and
         // a clip can leave the view at the clip's size after that timeout.
-        const need_focus = !self.restore_headless_viewport and !self.input.frames;
+        const need_focus = !self.restore_headless_viewport and !self.input.focus_emulated;
         if (need_focus) _ = cdp.target_tree.callSession(a, self.socket, null, "Emulation.setFocusEmulationEnabled", .{ .enabled = true }) catch return;
         defer if (need_focus and !self.socket.failed) {
             _ = cdp.target_tree.callSession(a, self.socket, null, "Emulation.setFocusEmulationEnabled", .{ .enabled = false }) catch {

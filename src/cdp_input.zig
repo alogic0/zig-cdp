@@ -82,6 +82,7 @@ pub fn validate(method: []const u8, params: V) !void {
     } else try fields(params, &.{});
 }
 pub const State = struct {
+    focus_emulated: bool = false,
     frames: bool = false,
     mouse: ?V = null,
     keys: [16]?V = @splat(null),
@@ -90,11 +91,20 @@ pub const State = struct {
         for (self.keys) |key| if (key != null) return true;
         return false;
     }
-    pub fn prepare(self: *State, page: anytype) !void {
-        if (!self.frames and eq(J.str(try page.eval("document.visibilityState")), "hidden")) {
+    // Frame-dependent evaluations need only emulated focus. Reserve screencast
+    // and screenshot setup for input that samples animated geometry.
+    pub fn emulateFocus(self: *State, page: anytype) !void {
+        if (!self.focus_emulated and eq(J.str(try page.eval("document.visibilityState")), "hidden")) {
             _ = try page.command("Emulation.setFocusEmulationEnabled", .{ .enabled = true });
-            self.frames = true;
+            self.focus_emulated = true;
+        }
+    }
+    pub fn prepare(self: *State, page: anytype) !void {
+        if (self.frames) return;
+        try self.emulateFocus(page);
+        if (self.focus_emulated) {
             _ = try page.command("Page.startScreencast", .{ .format = "png", .everyNthFrame = 1 });
+            self.frames = true;
             // Wait for an initial frame before sampling animated geometry.
             _ = try page.command("Page.captureScreenshot", .{ .format = "png", .captureBeyondViewport = false });
         }
@@ -146,15 +156,16 @@ pub const State = struct {
     }
     pub fn finish(self: *State, page: anytype) void {
         self.release(page);
-        if (!self.frames) return;
+        if (!self.focus_emulated) return;
         const protection = page.io.swapCancelProtection(.blocked);
         defer _ = page.io.swapCancelProtection(protection);
         const previous = page.socket.deadline_ms;
         page.socket.deadline_ms = @as(i64, @intCast(std.Io.Clock.awake.now(page.io).toMilliseconds())) + 200;
         defer page.socket.deadline_ms = previous;
-        if (!page.socket.failed) _ = page.command("Page.stopScreencast", .{}) catch {};
+        if (self.frames and !page.socket.failed) _ = page.command("Page.stopScreencast", .{}) catch {};
         if (!page.socket.failed) _ = page.command("Emulation.setFocusEmulationEnabled", .{ .enabled = false }) catch {};
         self.frames = false;
+        self.focus_emulated = false;
     }
     pub fn release(self: *State, page: anytype) void {
         if (!self.held()) return;

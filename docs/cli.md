@@ -148,6 +148,12 @@ uses Chrome's accessibility tree. Text matching normalizes whitespace and select
 the deepest exact matches. Missing and ambiguous targets return distinct errors;
 the tool never silently chooses the first match.
 
+When a button overlays a separate label, clicking the label can return
+`ElementCovered`. Inspect `snapshot` and target the button by role and accessible
+name. For example, `click --role button --name 'Open folder'` also finds a
+button named by a sibling through `aria-labelledby`. The click still checks
+that the control is visible, stable, enabled and uncovered.
+
 ```sh
 "$cdp" --session "$session" snapshot --limit 20000
 "$cdp" --session "$session" read --limit 10000
@@ -275,6 +281,26 @@ their default with `timeout MS`. Discovery, tab operations and nested CDP calls
 share the budget. Final RPC reads allow 100 ms of grace, object cleanup up to
 200 ms, and whole-command cancellation a 300 ms grace before joining work. Commands run
 serially. The CLI is intended for trusted clients under the same user account.
+
+### Background evaluation
+
+Chrome can pause `requestAnimationFrame` in a hidden tab. A promise that needs
+the next frame can then exhaust the command timeout. Use `--emulate-focus` on
+a standalone `eval` or `wait` when the page needs to render in the background.
+
+```sh
+"$cdp" --endpoint "$endpoint" eval --tab "$tab_id" --emulate-focus \
+  'new Promise(resolve => requestAnimationFrame(() => resolve(document.readyState)))'
+"$cdp" --session "$session" wait --emulate-focus --role button --name 'Open folder' --timeout 3000
+```
+
+The option temporarily enables Chrome's focus emulation for a hidden tab.
+During the command, scripts may observe a visible, focused document and run
+focus or visibility event handlers. The CLI releases emulation during command
+cleanup without switching tabs or moving desktop focus. This applies to the
+whole tab even when `--frame` scopes the expression. Leave the flag off to
+inspect native visibility. A promise that never settles can still exhaust
+the socket deadline and require a new owned session.
 
 ## Session lifecycle
 
