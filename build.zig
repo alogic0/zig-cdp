@@ -7,6 +7,15 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
     if (target.result.os.tag != .linux) @panic("zig-cdp currently supports Linux only");
+    if (b.isRoot()) {
+        const tool = b.dependency("package_version", .{ .target = b.graph.host });
+        const run_version = b.addRunArtifact(tool.artifact("zig-package-version"));
+        run_version.setCwd(b.path("."));
+        run_version.addPassthruArgs();
+        // Read the current files on every invocation, even after a cached build.
+        run_version.has_side_effects = true;
+        b.step("version", "Check and print the package version or set it with -- set X.Y.Z").dependOn(&run_version.step);
+    }
     const process = b.dependency("process", .{ .target = target, .optimize = optimize });
     const ws = b.dependency("zig_ws", .{ .target = target, .optimize = optimize }).module("ws");
     const imports: []const std.Build.Module.Import = &.{

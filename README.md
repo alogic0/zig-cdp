@@ -268,6 +268,16 @@ input, clicks Save, checks the DOM, and closes the browser. See
 [`examples/smoke.zig`](examples/smoke.zig) and the
 [library guide](docs/library.md) for package integration and additional actions.
 
+## Package version
+
+Run `zig build version` or `zig build version -- get` to check and print
+the package version. CI rejects disagreements between `build.zig.zon`,
+the CLI's `--version` response and the release line in this README.
+Run `zig build version -- set X.Y.Z` with the intended numeric version
+to update all three, then rebuild the CLI. The [configuration](versions.zon)
+leaves historical release notes intact. Library consumers do not need the
+release tool.
+
 ## Verify
 
 ```sh

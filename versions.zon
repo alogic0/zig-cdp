@@ -1,0 +1,14 @@
+.{
+    .{
+        .path = "build.zig.zon",
+        .patterns = .{.{ .prefix = "    .version = \"", .suffix = "\"," }},
+    },
+    .{
+        .path = "src/cli.zig",
+        .patterns = .{.{ .prefix = "writeStreamingAll(init.io, \"zig-cdp ", .suffix = "\\n\"" }},
+    },
+    .{
+        .path = "README.md",
+        .patterns = .{.{ .prefix = "Version **", .suffix = "**," }},
+    },
+}
