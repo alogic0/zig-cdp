@@ -4,20 +4,20 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .http_fixture = .{
-            .url = "git+https://github.com/alogic0/zig-http-fixture.git#74ae202a306b163a85d927a2d489e40168e76152",
-            .hash = "http_fixture-0.2.1-FEx3WHtDAQCOqCor8lR0RtN5PVepaMPMkHYWR6VptqFB",
+            .url = "git+https://github.com/alogic0/zig-http-fixture.git#18a72849ef684cfae75aea792f5ee25e021d97b6",
+            .hash = "http_fixture-0.2.1-FEx3WK1MAQAv399vXxts_6stNtbGgakqNZLfi_OpQiZY",
         },
         .test_support = .{
-            .url = "git+https://github.com/alogic0/zig-test-support.git#1b25dc273cea83967a177e72710b86df48d81205",
-            .hash = "test_support-0.2.0-WfGxyuRjAQAALZZXos2r9S3b1MPk_-w0RS97n_fHb4gJ",
+            .url = "git+https://github.com/alogic0/zig-test-support.git#96306d4f993ba31f8f10e985c5d6cea2255d5e77",
+            .hash = "test_support-0.2.0-WfGxyo52AQDLAVlVKSRiB0NmeQz3DFQK7SfRmuv_AJiP",
         },
         .process = .{
-            .url = "git+https://github.com/alogic0/zig-process.git#7a4aefcfe1ebf5bad1f2fb3a3dacf97027110f9d",
-            .hash = "process-0.6.1-BnTYqMjtAgCcnyQknfNvHADy4Plwjhfvv1f40MfUctIL",
+            .url = "git+https://github.com/alogic0/zig-process.git#4e3aba8bd26af43f2a3026b40bbae09462e33e85",
+            .hash = "process-0.6.1-BnTYqIX4AgBdRGM_0kCp5Ub0ZdJEBCrglw9rOXMmnSb2",
         },
         .zig_ws = .{
-            .url = "git+https://github.com/alogic0/zig-ws.git#3eef386fce222f461069aee0505acd94690564e5",
-            .hash = "zig_ws-0.1.0-N-N8fK8GAQB8VOdCBjrifJZR0-1wIjHbqyL_IVGQov9y",
+            .url = "git+https://github.com/alogic0/zig-ws.git#7eb07aaaa5bbcd8c5b352a44fac1d09274e04c92",
+            .hash = "zig_ws-0.1.0-N-N8fFIQAQBlXhJmR7oBrdUimUYuu3JJQXS-7v5FEI0z",
         },
     },
     .paths = .{
