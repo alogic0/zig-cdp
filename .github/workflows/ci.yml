@@ -54,7 +54,7 @@ jobs:
 
       - name: Check Zig formatting
         if: matrix.optimize == 'Debug'
-        run: zig fmt --check build.zig build.zig.zon versions.zon src tests examples
+        run: zig fmt --check build.zig build.zig.zon versions.zon tools/version/build.zig tools/version/build.zig.zon src tests examples
 
       - name: Test library, run example, and build CLI
         run: zig build test check example install -Doptimize=${{ matrix.optimize }} --summary all

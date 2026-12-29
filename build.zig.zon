@@ -3,11 +3,6 @@
     .version = "0.5.3",
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
-        .package_version = .{
-            .lazy = true,
-            .url = "git+https://github.com/alogic0/zig-package-version.git#c9fac4a533e1ff731c26c03bab97ff80d795b2d5",
-            .hash = "package_version-0.1.0-18r-wdPkAADvN5KiJwmfxcgQ7n6zNqtpfx657qC-GlEX",
-        },
         .http_fixture = .{
             .url = "git+https://github.com/alogic0/zig-http-fixture.git#74ae202a306b163a85d927a2d489e40168e76152",
             .hash = "http_fixture-0.2.1-FEx3WHtDAQCOqCor8lR0RtN5PVepaMPMkHYWR6VptqFB",
@@ -25,6 +20,22 @@
             .hash = "zig_ws-0.1.0-N-N8fK8GAQB8VOdCBjrifJZR0-1wIjHbqyL_IVGQov9y",
         },
     },
-    .paths = .{ "build.zig", "build.zig.zon", "versions.zon", ".zigversion", "src", "tests", "examples", "docs", "LICENSE", "README.md", "DESIGN.md", "CURRENT_STATUS.md", "AGENTS.md" },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "versions.zon",
+        ".zigversion",
+        "tools/version/build.zig",
+        "tools/version/build.zig.zon",
+        "src",
+        "tests",
+        "examples",
+        "docs",
+        "LICENSE",
+        "README.md",
+        "DESIGN.md",
+        "CURRENT_STATUS.md",
+        "AGENTS.md",
+    },
     .fingerprint = 0x59f610c6ec197bfc,
 }

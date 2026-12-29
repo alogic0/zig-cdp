@@ -275,8 +275,10 @@ the package version. CI rejects disagreements between `build.zig.zon`,
 the CLI's `--version` response and the release line in this README.
 Run `zig build version -- set X.Y.Z` with the intended numeric version
 to update all three, then rebuild the CLI. The [configuration](versions.zon)
-leaves historical release notes intact. Library consumers do not need the
-release tool.
+leaves historical release notes intact. Only the explicit version command
+starts the separate [release tool build](tools/version/build.zig.zon).
+Run it online once to populate `tools/version/zig-pkg` before using the
+version command with `--system`. Library consumers do not need the tool.
 
 ## Verify
 

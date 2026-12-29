@@ -8,11 +8,18 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
     if (target.result.os.tag != .linux) @panic("zig-cdp currently supports Linux only");
     if (b.isRoot()) {
-        const tool = b.dependency("package_version", .{ .target = b.graph.host });
-        const run_version = b.addRunArtifact(tool.artifact("zig-package-version"));
+        // Keep release tooling out of the library dependency graph.
+        const run_version = b.addSystemCommand(&.{ b.graph.zig_exe, "build", "--build-file", "tools/version/build.zig" });
+        if (b.graph.system_package_mode) {
+            const hash = @import("tools/version/build.zig.zon").dependencies.package_version.hash;
+            const ready = b.addCheckFile(b.path("tools/version/zig-pkg/" ++ hash ++ "/build.zig"), .{});
+            ready.setName("Check offline release tool (run zig build version online first)");
+            run_version.step.dependOn(&ready.step);
+            run_version.addArgs(&.{ "--system", "tools/version/zig-pkg" });
+        }
+        run_version.addArg("--");
         run_version.setCwd(b.path("."));
         run_version.addPassthruArgs();
-        // Read the current files on every invocation, even after a cached build.
         run_version.has_side_effects = true;
         b.step("version", "Check and print the package version or set it with -- set X.Y.Z").dependOn(&run_version.step);
     }
